@@ -7,13 +7,13 @@
 <style>
 /*
 VOICE: тихий зимовий вечір, затишок, музика
-IDEA: живі шпалери — село вночі, сніг, повз будиночки їде вогняний потяг
+IDEA: живі шпалери — різдвяне відео по колу
 PICTURE: ніч, місяць, засніжені пагорби, вікна світяться, потяг з ліхтарями
 COLOUR and TYPE: глибокий синій, тепле жовте світло вікон; Marck Script
-LAYOUT: на весь екран, внизу одна кнопка музики
+LAYOUT: відео на весь екран, внизу одна кнопка музики
 */
 html,body{margin:0;height:100%;background:#0b1630;overflow:hidden;font:15px/1.4 system-ui,-apple-system,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#0b1630}
 .ui{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:999px;background:rgba(10,20,45,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15)}
 .ui button{width:48px;height:48px;border-radius:50%;border:0;background:#ffd98a;color:#1a2440;display:grid;place-items:center;cursor:pointer}
 .ui button svg{width:22px;height:22px;fill:currentColor}
@@ -22,7 +22,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <link href="../fonts/fonts.css" rel="stylesheet">
 </head>
 <body>
-<canvas id="c"></canvas>
+<video id="v" src="video.mp4" autoplay muted loop playsinline preload="auto"></video>
 <div class="ui"><button id="pp" aria-label="Музика"><svg viewBox="0 0 24 24" id="ic"><path d="M7 5l12 7-12 7z"/></svg></button><span>Різдвяний вечір</span></div>
 <script>
 {
@@ -35,59 +35,8 @@ const sync=()=>{ic.innerHTML=M.playing()?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>
 document.getElementById('pp').onclick=()=>{M.playing()?M.pause():M.play();setTimeout(sync,150)};
 setInterval(sync,800);sync();
 
-/* scene */
-const c=document.getElementById('c'),g=c.getContext('2d');let W,H,dpr,stars,flakes,houses,trees;
-const R=(a,b)=>a+Math.random()*(b-a);
-function hill(x,base,amp,f,ph){return base-Math.sin(x*f+ph)*amp-Math.sin(x*f*2.3+ph*1.7)*amp*.35}
-function setup(){
-  dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
-  stars=Array.from({length:Math.round(W*H/5000)},()=>({x:R(0,W),y:R(0,H*.55),r:R(.4,1.4),p:R(0,6)}));
-  flakes=Array.from({length:Math.round(W*H/7000)},()=>({x:R(0,W),y:R(0,H),r:R(.8,3),s:R(.3,1.2),p:R(0,6)}));
-  const base=H*.72;houses=[];let x=R(10,40);
-  while(x<W){const w=R(46,90),h=R(38,70);houses.push({x,w,h,y:hill(x+w/2,base,H*.02,.004,1)+6,win:Array.from({length:Math.floor(w/22)},()=>({on:Math.random()<.85,p:R(0,6)})),smoke:Math.random()<.5});x+=w+R(30,120)}
-  trees=Array.from({length:Math.round(W/38)},(_,i)=>({x:R(0,W),s:R(.7,1.4)}));
-}
-function tree(x,y,s,col){g.fillStyle=col;for(let i=0;i<3;i++){g.beginPath();g.moveTo(x,y-(48-i*12)*s);g.lineTo(x-(16+i*5)*s,y-(18-i*12)*s+i*2);g.lineTo(x+(16+i*5)*s,y-(18-i*12)*s+i*2);g.fill()}
-  g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.moveTo(x,y-48*s);g.lineTo(x-6*s,y-38*s);g.lineTo(x+6*s,y-38*s);g.fill()}
-let t0=performance.now();
-function frame(now){
-  const t=(now-t0)/1000;
-  /* sky */
-  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#060d24');sky.addColorStop(.6,'#1a2c5c');sky.addColorStop(1,'#2a3f73');g.fillStyle=sky;g.fillRect(0,0,W,H);
-  for(const s of stars){g.globalAlpha=.4+.6*Math.abs(Math.sin(t*.8+s.p));g.fillStyle='#fff';g.beginPath();g.arc(s.x,s.y,s.r,0,7);g.fill()}g.globalAlpha=1;
-  /* moon */
-  const mx=W*.8,my=H*.17,mr=Math.min(W,H)*.06;const mg=g.createRadialGradient(mx,my,mr*.5,mx,my,mr*4);mg.addColorStop(0,'rgba(255,240,200,.35)');mg.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=mg;g.fillRect(mx-mr*4,my-mr*4,mr*8,mr*8);
-  g.fillStyle='#fff6dc';g.beginPath();g.arc(mx,my,mr,0,7);g.fill();g.fillStyle='rgba(200,190,160,.35)';g.beginPath();g.arc(mx-mr*.3,my-mr*.2,mr*.18,0,7);g.arc(mx+mr*.25,my+mr*.3,mr*.12,0,7);g.fill();
-  /* far hills */
-  g.fillStyle='#cfd9ee';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=8)g.lineTo(x,hill(x,H*.62,H*.05,.003,0));g.lineTo(W,H);g.fill();
-  for(const tr of trees)tree(tr.x,hill(tr.x,H*.62,H*.05,.003,0)+4,tr.s*.6,'#5e7396');
-  /* track hill + train */
-  const ty=x=>hill(x,H*.68,H*.015,.005,2);
-  g.fillStyle='#e6edf8';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=8)g.lineTo(x,ty(x));g.lineTo(W,H);g.fill();
-  g.strokeStyle='rgba(80,90,120,.6)';g.lineWidth=2;g.beginPath();for(let x=0;x<=W;x+=8)g.lineTo(x,ty(x)-2);g.stroke();
-  const speed=60,L=6*58,head=((t*speed)%(W+L+200))-L;
-  for(let i=0;i<6;i++){const x=head+i*58,y=ty(x+25)-4;if(x<-60||x>W+10)continue;
-    g.fillStyle=i===5?'#8b1e2b':'#23345e';g.fillRect(x,y-26,i===5?50:52,22);
-    if(i===5){g.fillRect(x+30,y-38,10,14);g.fillStyle='#ffd27a';g.beginPath();g.arc(x+52,y-14,4,0,7);g.fill();
-      const lg=g.createRadialGradient(x+54,y-14,2,x+54,y-14,60);lg.addColorStop(0,'rgba(255,220,140,.55)');lg.addColorStop(1,'rgba(255,220,140,0)');g.fillStyle=lg;g.fillRect(x+40,y-60,90,90);
-      for(let k=0;k<5;k++){const a=((t*1.2+k*.25)%1.2);g.fillStyle=`rgba(230,235,245,${.5-a*.4})`;g.beginPath();g.arc(x+35-a*40,y-42-a*30,5+a*12,0,7);g.fill()}}
-    else{g.fillStyle='#ffd98a';for(let k=0;k<3;k++)g.fillRect(x+6+k*15,y-21,10,9)}
-    g.fillStyle='#111a33';g.beginPath();g.arc(x+12,y-3,4,0,7);g.arc(x+40,y-3,4,0,7);g.fill()}
-  /* near hill with houses */
-  const base=H*.72;g.fillStyle='#f4f7fd';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=8)g.lineTo(x,hill(x,base,H*.02,.004,1));g.lineTo(W,H);g.fill();
-  for(const h of houses){const y=h.y;
-    g.fillStyle='#3a2a2a';g.fillRect(h.x,y-h.h,h.w,h.h);
-    g.fillStyle='#fff';g.beginPath();g.moveTo(h.x-8,y-h.h+2);g.lineTo(h.x+h.w/2,y-h.h-h.w*.45);g.lineTo(h.x+h.w+8,y-h.h+2);g.fill();
-    g.fillStyle='#4d3434';g.beginPath();g.moveTo(h.x-4,y-h.h+6);g.lineTo(h.x+h.w/2,y-h.h-h.w*.38);g.lineTo(h.x+h.w+4,y-h.h+6);g.fill();
-    h.win.forEach((w,i)=>{const fl=.75+.25*Math.sin(t*3+w.p);g.fillStyle=w.on?`rgba(255,${200+Math.round(20*fl)},120,${fl})`:'#241a1a';const wx=h.x+8+i*22,wy=y-h.h*.65;g.fillRect(wx,wy,12,12);
-      if(w.on){const wg=g.createRadialGradient(wx+6,wy+6,1,wx+6,wy+6,26);wg.addColorStop(0,'rgba(255,200,110,.35)');wg.addColorStop(1,'rgba(255,200,110,0)');g.fillStyle=wg;g.fillRect(wx-20,wy-20,52,52)}});
-    if(h.smoke)for(let k=0;k<4;k++){const a=((t*.4+k*.25)%1);g.fillStyle=`rgba(220,225,240,${.35-a*.3})`;g.beginPath();g.arc(h.x+h.w*.75+Math.sin(t+k)*4+a*20,y-h.h-h.w*.3-a*60,4+a*10,0,7);g.fill()}
-  }
-  /* snow */
-  g.fillStyle='#fff';for(const f of flakes){f.y+=f.s;f.x+=Math.sin(t+f.p)*.3;if(f.y>H){f.y=-5;f.x=R(0,W)}g.globalAlpha=.85;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}g.globalAlpha=1;
-  requestAnimationFrame(frame);
-}
-setup();addEventListener('resize',setup);requestAnimationFrame(frame);
+/* video: muted, endless loop; the music plays separately on repeat */
+const v=document.getElementById('v');const kick=()=>v.play().catch(()=>{});kick();v.addEventListener('pause',()=>setTimeout(kick,300));document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
 }
 </script>
 </body>
