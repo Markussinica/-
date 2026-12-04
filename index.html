@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="manifest" href="manifest.json">
 <title>Для мам</title>
-<link href="https://fonts.googleapis.com/css2?family=Marck+Script&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
 /*
 VOICE: як свій телефон — знайомо, тепло, нічого зайвого
@@ -69,19 +69,20 @@ body.open .home{transform:scale(.92);filter:blur(6px);opacity:.6}
   <div class="status"><span id="st"></span><span>♥</span></div>
   <div class="clock"><div class="d" id="date"></div><div class="t" id="time"></div><div class="w">З любов'ю до мам</div></div>
   <div class="grid" id="grid"></div>
-  <div class="tip">Щоб повернутися сюди з будь-якої програми — 5 разів швидко торкнись екрана</div>
+  <div class="tip">Щоб повернутися сюди з будь-якої програми — 5 разів швидко торкнись екрана<br><span id="off"></span></div>
 </div>
-<div class="win" id="win"><iframe id="frame" title="Програма" allow="fullscreen; autoplay; encrypted-media"></iframe></div>
+<div class="win" id="win"><iframe id="frame" title="Програма" allow="fullscreen; autoplay"></iframe></div>
 <div class="toast" id="toast">5 швидких дотиків — назад на головний екран</div>
 <div class="taps" id="taps"><b></b><b></b><b></b><b></b><b></b></div>
+<audio id="music" src="muzyka/music.mp3" loop preload="none"></audio>
 <script>
 {
 const $=id=>document.getElementById(id);
 const APPS=[
-  {id:'serce',name:'Вдячне серце',url:'/-vdyachne-sertse/',icon:'<img src="/-vdyachne-sertse/img/icon-180.png" alt="">',bg:'#3a2a2a'},
+  {id:'serce',name:'Вдячне серце',url:'serce/',icon:'<img src="serce/img/icon-180.png" alt="">',bg:'#3a2a2a'},
   {id:'ochi',name:'Чиї очі?',url:'ochi/',icon:'<img src="img/icon-180.png" alt="">',bg:'#fbf5ec'},
   {id:'golosy',name:'Голоси',url:'golosy/',bg:'linear-gradient(160deg,#d9b48a,#a87c52)',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'},
-  {id:'muzyka',name:'Різдво',url:'muzyka/',bg:'linear-gradient(160deg,#1a2c5c,#0b1630)',icon:'<svg viewBox="0 0 24 24"><circle cx="18" cy="6" r="2.4" fill="#fff6dc"/><path d="M12 3l5 7h-3l4 5h-3l3 4H6l3-4H6l4-5H7z" fill="#5fa77a"/><rect x="11" y="19" width="2" height="2.5" fill="#7a4b2a"/><circle cx="10" cy="11" r=".9" fill="#ffd27a"/><circle cx="14" cy="14" r=".9" fill="#ff8a8a"/><circle cx="11" cy="16.5" r=".9" fill="#ffd27a"/></svg>'}
+  {id:'muzyka',name:'Різдво',url:'muzyka/',music:true,bg:'linear-gradient(160deg,#1a2c5c,#0b1630)',icon:'<svg viewBox="0 0 24 24"><circle cx="18" cy="6" r="2.4" fill="#fff6dc"/><path d="M12 3l5 7h-3l4 5h-3l3 4H6l3-4H6l4-5H7z" fill="#5fa77a"/><rect x="11" y="19" width="2" height="2.5" fill="#7a4b2a"/><circle cx="10" cy="11" r=".9" fill="#ffd27a"/><circle cx="14" cy="14" r=".9" fill="#ff8a8a"/><circle cx="11" cy="16.5" r=".9" fill="#ffd27a"/></svg>'}
 ];
 $('grid').innerHTML=APPS.map(a=>`<button class="app" data-id="${a.id}"><span class="ico" style="background:${a.bg}">${a.icon}</span><span class="lbl">${a.name}</span></button>`).join('');
 /* snow */
@@ -89,11 +90,15 @@ $('snow').innerHTML=Array.from({length:40},(_,i)=>{const r=n=>((Math.sin(i*7.3+n
 /* clock */
 function tick(){const d=new Date();const hm=d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});$('time').textContent=hm;$('st').textContent=hm;$('date').textContent=d.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'})}
 tick();setInterval(tick,10000);
+/* music shared with the Christmas app */
+const au=$('music');
+window.__music={play(){au.play().catch(()=>{})},pause(){au.pause()},playing(){return !au.paused}};
 /* open / close an app from its icon */
 const win=$('win'),frame=$('frame');let current=null;
 function rectVars(el){const r=el.getBoundingClientRect();win.style.setProperty('--t',r.top+'px');win.style.setProperty('--l',r.left+'px');win.style.setProperty('--r',(innerWidth-r.right)+'px');win.style.setProperty('--b',(innerHeight-r.bottom)+'px');win.style.setProperty('--rad',(r.width*.23)+'px')}
 function open(id){
   const a=APPS.find(x=>x.id===id),btn=document.querySelector(`.app[data-id="${id}"] .ico`);current={a,btn};
+  if(a.music)window.__music.play();
   frame.src=a.url;rectVars(btn);win.classList.add('on');document.body.classList.add('open');
   requestAnimationFrame(()=>requestAnimationFrame(()=>win.classList.add('full')));
   $('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3200);
@@ -101,7 +106,7 @@ function open(id){
 }
 function close(fromHistory){
   if(!current)return;rectVars(current.btn);win.classList.remove('full');document.body.classList.remove('open');
-  taps=[];showTaps(0);
+  au.pause();taps=[];showTaps(0);
   setTimeout(()=>{win.classList.remove('on');frame.src='about:blank'},520);
   current=null;
   if(!fromHistory){try{history.back()}catch(e){}}
@@ -116,6 +121,12 @@ function hook(){try{const w=frame.contentWindow;if(!w||w.location.href==='about:
 frame.addEventListener('load',hook);
 win.addEventListener('pointerdown',tap,true);
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+/* offline: save everything on the phone at the first visit */
+if('serviceWorker' in navigator){
+  const off=$('off');const ask=()=>navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage('status');
+  navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.ready)ask();if(d.total){off.textContent=d.cached>=d.total?'✓ Працює без інтернету':'Зберігаю для роботи без інтернету… '+Math.round(d.cached/d.total*100)+'%';if(d.cached<d.total)setTimeout(ask,1500)}});
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(ask,800)).catch(()=>{});
+}
 }
 </script>
 </body>
