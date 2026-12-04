@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вгадай, хто говорить</title>
+<style>
+/* VOICE: warm, soft, sweet
+   IDEA: four voice buttons under a gentle fall of hearts
+   PICTURE: round caramel buttons, hearts drifting down
+   COLOUR and TYPE: beige sand ground, caramel buttons, rose hearts; system sans
+   LAYOUT: centered 2x2 grid of buttons with labels */
+:root{color-scheme:light;--bg:#f3e6d3;--bg2:#e8d3b8;--btn:#c89f74;--btn2:#a87c52;--ink:#5a3e2b;--heart:#e07a7a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 50% 35%,var(--bg) 0%,var(--bg2) 100%);display:grid;place-items:center;overflow:hidden;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.h{position:absolute;top:-40px;color:var(--heart);animation:fall linear infinite;opacity:.75}
+.h svg{width:100%;height:100%;display:block}
+@keyframes fall{0%{transform:translate(0,-40px) rotate(0)}50%{transform:translate(var(--dx),50vh) rotate(var(--r))}100%{transform:translate(0,110vh) rotate(calc(var(--r)*-1))}}
+.grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,auto);gap:clamp(20px,5vw,44px);padding:24px}
+.item{display:flex;flex-direction:column;align-items:center;gap:12px}
+.play{width:clamp(110px,28vw,150px);aspect-ratio:1;border-radius:50%;border:0;background:linear-gradient(160deg,var(--btn),var(--btn2));color:#fff8ee;cursor:pointer;display:grid;place-items:center;position:relative;transition:transform .15s;box-shadow:0 10px 26px rgb(110 70 40 / .28),inset 0 2px 0 rgb(255 255 255 / .3)}
+.play:hover{transform:scale(1.05)}.play:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+.ic svg{width:48px;height:48px;display:block}
+.ring{position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(var(--heart) var(--p,0%),transparent 0);-webkit-mask:radial-gradient(circle,transparent 66%,#000 67%);mask:radial-gradient(circle,transparent 66%,#000 67%);pointer-events:none}
+.lbl{font:700 20px/1.2 system-ui,sans-serif;color:var(--ink);white-space:nowrap}
+.playing{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgb(224 122 122 / .25)}}
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts"></div>
+<main class="grid" id="grid"></main>
+<script>
+{
+const heart='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>';
+const hs=document.getElementById('hearts');
+let html='';
+for(let i=0;i<26;i++){
+  const s=14+Math.random()*24,l=Math.random()*100,d=7+Math.random()*9,del=-Math.random()*16,dx=(Math.random()*80-40)+'px',r=(Math.random()*60-30)+'deg',c=['#e07a7a','#d98c8c','#c96b6b','#eaa0a0'][i%4];
+  html+=`<span class="h" style="left:${l}%;width:${s}px;height:${s}px;animation-duration:${d}s;animation-delay:${del}s;--dx:${dx};--r:${r};color:${c}">${heart}</span>`;
+}
+hs.innerHTML=html;
+
+const playIco='<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>';
+const pauseIco='<svg viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z" fill="currentColor"/></svg>';
+const grid=document.getElementById('grid');
+grid.innerHTML=[1,2,3,4].map(n=>`<div class="item"><button class="play" aria-label="Голос ${n}"><span class="ring"></span><span class="ic">${playIco}</span></button><span class="lbl">Голос ${n}</span><audio preload="metadata" src="golos${n}.mp3"></audio></div>`).join('');
+const items=[...grid.children];
+for(const d of items){
+  const a=d.querySelector('audio'),b=d.querySelector('.play'),ic=d.querySelector('.ic'),r=d.querySelector('.ring');
+  a.addEventListener('timeupdate',()=>{r.style.setProperty('--p',(a.duration?a.currentTime/a.duration*100:0)+'%')});
+  a.addEventListener('play',()=>{b.classList.add('playing');ic.innerHTML=pauseIco});
+  a.addEventListener('pause',()=>{b.classList.remove('playing');ic.innerHTML=playIco});
+  a.addEventListener('ended',()=>{a.currentTime=0;r.style.setProperty('--p','0%')});
+  b.addEventListener('click',()=>{
+    if(a.paused){for(const o of items){const oa=o.querySelector('audio');if(oa!==a)oa.pause()}a.play().catch(()=>{})}else a.pause();
+  });
+}
+}
+</script>
+</body>
+</html>
