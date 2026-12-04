@@ -92,7 +92,7 @@ img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
 </nav>
 <script>
 {
-const N=6,pad=n=>String(n).padStart(2,'0'),$=id=>document.getElementById(id);
+const N=9,pad=n=>String(n).padStart(2,'0'),$=id=>document.getElementById(id);
 const eye='<svg class="eyeico" viewBox="0 0 24 24" fill="none" stroke="#c9964a" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const hearts=()=>Array.from({length:14},(_,i)=>{const r=n=>((Math.sin(i*9.7+n)*43758.5)%1+1)%1;return `<b style="left:${(r(1)*90+5).toFixed(0)}%;--s:${(16+r(2)*22).toFixed(0)}px;--d:${(r(3)*.7).toFixed(2)}s;--x:${((r(4)-.5)*120).toFixed(0)}px;--r:${((r(5)-.5)*60).toFixed(0)}deg;--c:${['#e9a7a0','#c9964a','#f0c2b4'][i%3]}">♥</b>`}).join('');
 let html=`<section class="slide"><div class="title"><h1>Чиї це очі?</h1><p>Гра для мам: подивись на очі й вгадай, хто це</p><span class="tap">${eye}Торкнись, щоб почати</span></div></section>`;
