@@ -5,137 +5,122 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Чиї це очі?">
-<meta name="theme-color" content="#fbf5ec">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Для мам">
+<meta name="theme-color" content="#1c2547">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Чиї це очі?</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<title>Для мам</title>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: тепла гра для мам — світло, ніжно, з усмішкою
-IDEA: картка-загадка: смужка очей, дотик — і з'являється вся дитина
-PICTURE: великі очі ліворуч, праворуч фото, що розкривається колом
-COLOUR and TYPE: кремовий #fbf5ec, теплий рожевий #e9a7a0, золото #c9964a; Marck Script + Manrope
-LAYOUT: на широкому екрані дві половини; на вертикальному телефоні — очі зверху, фото під ними
+VOICE: як свій телефон — знайомо, тепло, нічого зайвого
+IDEA: «робочий стіл» айфона: годинник, іконки програм, програма відкривається з іконки
+PICTURE: зимові шпалери, великий годинник, чотири іконки
+COLOUR and TYPE: глибокий синій → рожевий світанок; системний шрифт як в iOS
+LAYOUT: годинник зверху, іконки посередині, підказка внизу
 */
-:root{--bg:#fbf5ec;--ink:#4a3428;--rose:#e9a7a0;--gold:#c9964a;--card:#fff}
+:root{--ink:#fff}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
-img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
-.bgdeco{position:fixed;inset:0;background:radial-gradient(60vmax 50vmax at 15% 20%,rgba(233,167,160,.22),transparent 60%),radial-gradient(55vmax 45vmax at 90% 85%,rgba(201,150,74,.18),transparent 60%)}
-.stage{position:fixed;inset:0;touch-action:none;user-select:none;cursor:pointer}
-.slide{position:absolute;inset:0;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) clamp(16px,4vw,56px) calc(84px + env(safe-area-inset-bottom));opacity:0;visibility:hidden;transform:translateX(8%) scale(.98);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s .7s}
-.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s}
-.slide.left{transform:translateX(-8%) scale(.98)}
-/* intro / outro */
-.title{text-align:center;max-width:min(900px,92vw)}
-.title h1{margin:0;font:400 clamp(46px,11vw,150px)/1 "Marck Script",cursive;color:var(--ink);white-space:nowrap}
-.title p{margin:.6em 0 0;font-size:clamp(17px,2vw,22px);color:#7a6152}
-.title .tap{display:inline-flex;align-items:center;gap:10px;margin-top:1.6em;padding:12px 22px;border-radius:999px;background:var(--card);box-shadow:0 10px 30px -12px rgba(74,52,40,.35);font-weight:600;animation:pulse 2.2s ease-in-out infinite}
-@keyframes pulse{50%{transform:scale(1.05)}}
-.eyeico{width:26px;height:26px}
-/* riddle */
-.q{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(16px,4vw,56px);align-items:center;width:min(1240px,100%);height:100%}
-.left{display:flex;flex-direction:column;gap:clamp(14px,2.4vh,26px);justify-content:center}
-.num{font-weight:700;letter-spacing:.02em;color:var(--gold);font-size:15px}
-.ask{margin:0;font:400 clamp(38px,5.6vw,76px)/1 "Marck Script",cursive}
-.eyes{position:relative;border-radius:clamp(14px,2vw,26px);overflow:hidden;box-shadow:0 24px 60px -24px rgba(74,52,40,.55);aspect-ratio:3/1;background:#eee;transform-origin:50% 50%}
-.eyes img{width:100%;height:100%;object-fit:cover}
-.slide.on .eyes{animation:eyesIn .9s .15s cubic-bezier(.2,.8,.2,1) both}
-@keyframes eyesIn{from{opacity:0;transform:translateY(24px) scale(.94)}}
-.eyes::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-120%)}
-.slide.on .eyes::after{animation:shine 1.6s .9s ease both}
-@keyframes shine{to{transform:translateX(120%)}}
-.hint{font-weight:600;color:#7a6152;display:flex;align-items:center;gap:8px;transition:opacity .4s}
-.hint i{width:10px;height:10px;border-radius:50%;background:var(--rose);animation:pulse 1.6s ease-in-out infinite}
-.slide.shown .hint{opacity:0}
-.right{position:relative;height:min(100%,72vh);aspect-ratio:4/5;justify-self:center;border-radius:clamp(16px,2vw,28px);background:var(--card);box-shadow:0 24px 60px -24px rgba(74,52,40,.5);overflow:hidden}
-.mystery{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(90px,14vw,190px)/1 "Marck Script",cursive;color:var(--rose);background:repeating-linear-gradient(45deg,#fff 0 18px,#fdf1ec 18px 36px)}
-.mystery span{animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
-.photo{position:absolute;inset:0;clip-path:circle(0% at 50% 38%);transition:clip-path 1.1s cubic-bezier(.65,0,.25,1)}
-.photo img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
-.slide.shown .photo{clip-path:circle(80% at 50% 38%)}
-.slide.shown .photo img{transform:scale(1)}
-.hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.hearts b{position:absolute;bottom:-30px;font-size:var(--s);color:var(--c);opacity:0}
-.slide.shown .hearts b{animation:rise 2.2s var(--d) ease-out both}
-@keyframes rise{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),-70vh) scale(1.1) rotate(var(--r))}}
-@media (max-aspect-ratio:1/1){
-  .q{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:16px}
-  .left{gap:10px;text-align:center;align-items:center}
-  .eyes{width:100%}
-  .right{height:100%;max-height:100%;width:auto;max-width:100%}
-}
-/* panel */
-.bar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(255,255,255,.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 30px -14px rgba(74,52,40,.4);z-index:5}
-.bar button{font:inherit;color:var(--ink);background:none;border:0;cursor:pointer;border-radius:999px;height:44px;min-width:44px;display:grid;place-items:center;padding:0 10px}
-.bar button:hover{background:rgba(74,52,40,.07)}
-.bar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.bar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.count{font-variant-numeric:tabular-nums;font-size:14px;padding:0 8px;white-space:nowrap;font-weight:600}
+html,body{margin:0;height:100%;overflow:hidden;font:15px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:var(--ink);background:#1c2547;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+.wall{position:fixed;inset:0;background:linear-gradient(170deg,#141c3d 0%,#2c3b72 45%,#7a5a8c 78%,#e7a38f 100%)}
+.wall::before,.wall::after{content:"";position:absolute;border-radius:50%;filter:blur(60px);opacity:.55}
+.wall::before{width:70vmax;height:70vmax;left:-20vmax;top:-25vmax;background:#3d5bb0;animation:drift 18s ease-in-out infinite alternate}
+.wall::after{width:60vmax;height:60vmax;right:-20vmax;bottom:-25vmax;background:#f0b48f;animation:drift 22s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(6vmax,4vmax) scale(1.1)}}
+.snow{position:fixed;inset:0;pointer-events:none}
+.snow i{position:absolute;top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.7;animation:fall var(--d) linear var(--l) infinite}
+@keyframes fall{to{transform:translate(var(--x),105vh)}}
+.home{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 20px);transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .45s,opacity .45s}
+body.open .home{transform:scale(.92);filter:blur(6px);opacity:.6}
+.status{width:100%;max-width:900px;display:flex;justify-content:space-between;font-weight:600;font-size:15px;padding:0 8px}
+.clock{margin-top:clamp(18px,6vh,70px);text-align:center;text-shadow:0 2px 20px rgba(0,0,0,.25)}
+.clock .d{font-size:clamp(16px,2vw,20px);font-weight:600;opacity:.9}.clock .d::first-letter{text-transform:uppercase}
+.clock .t{font-size:clamp(72px,14vw,150px);font-weight:700;line-height:1;letter-spacing:-.02em}
+.clock .w{font:400 clamp(24px,3vw,34px)/1.2 "Marck Script",cursive;margin-top:8px;opacity:.95}
+.grid{margin-top:auto;margin-bottom:auto;display:grid;grid-template-columns:repeat(4,auto);gap:clamp(18px,4vw,56px) clamp(18px,5vw,64px);justify-content:center}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,auto)}}
+.app{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;color:#fff;cursor:pointer;padding:0;font:inherit}
+.ico{width:clamp(72px,17vw,118px);aspect-ratio:1;border-radius:23%;overflow:hidden;box-shadow:0 10px 30px -10px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.15);display:grid;place-items:center;transition:transform .15s}
+.app:active .ico{transform:scale(.9)}
+.app:focus-visible .ico{outline:3px solid #fff;outline-offset:3px}
+.ico img{width:100%;height:100%;object-fit:cover}
+.ico svg{width:56%;height:56%}
+.lbl{font-size:clamp(13px,1.4vw,16px);font-weight:500;text-shadow:0 1px 6px rgba(0,0,0,.45);white-space:nowrap}
+.tip{font-size:13px;opacity:.75;text-align:center;max-width:36ch}
+/* opened app */
+.win{position:fixed;inset:0;z-index:10;background:#000;clip-path:inset(var(--t) var(--r) var(--b) var(--l) round var(--rad));transition:clip-path .5s cubic-bezier(.3,.8,.2,1);visibility:hidden}
+.win.on{visibility:visible}
+.win.full{clip-path:inset(0 0 0 0 round 0)}
+.win iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-30px);opacity:0;z-index:20;padding:10px 16px;border-radius:999px;background:rgba(20,20,30,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:14px;white-space:nowrap;transition:.4s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.taps{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:20;display:flex;gap:6px;opacity:0;transition:opacity .2s;pointer-events:none}
+.taps.show{opacity:1}
+.taps b{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.taps b.on{background:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 </style>
 </head>
 <body>
-<div class="bgdeco"></div>
-<main class="stage" id="stage" aria-label="Гра «Чиї це очі?»"></main>
-<nav class="bar" aria-label="Керування">
-  <button id="prev" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <span class="count" id="count"></span>
-  <button id="next" aria-label="Далі"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-  <button id="fs" aria-label="На весь екран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-</nav>
+<div class="wall"></div>
+<div class="snow" id="snow"></div>
+<div class="home">
+  <div class="status"><span id="st"></span><span>♥</span></div>
+  <div class="clock"><div class="d" id="date"></div><div class="t" id="time"></div><div class="w">З любов'ю до мам</div></div>
+  <div class="grid" id="grid"></div>
+  <div class="tip">Щоб повернутися сюди з будь-якої програми — 5 разів швидко торкнись екрана</div>
+</div>
+<div class="win" id="win"><iframe id="frame" title="Програма" allow="fullscreen; autoplay"></iframe></div>
+<div class="toast" id="toast">5 швидких дотиків — назад на головний екран</div>
+<div class="taps" id="taps"><b></b><b></b><b></b><b></b><b></b></div>
+<audio id="music" src="muzyka/music.mp3" loop preload="none"></audio>
 <script>
 {
-const N=9,pad=n=>String(n).padStart(2,'0'),$=id=>document.getElementById(id);
-const eye='<svg class="eyeico" viewBox="0 0 24 24" fill="none" stroke="#c9964a" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-const hearts=()=>Array.from({length:14},(_,i)=>{const r=n=>((Math.sin(i*9.7+n)*43758.5)%1+1)%1;return `<b style="left:${(r(1)*90+5).toFixed(0)}%;--s:${(16+r(2)*22).toFixed(0)}px;--d:${(r(3)*.7).toFixed(2)}s;--x:${((r(4)-.5)*120).toFixed(0)}px;--r:${((r(5)-.5)*60).toFixed(0)}deg;--c:${['#e9a7a0','#c9964a','#f0c2b4'][i%3]}">♥</b>`}).join('');
-let html=`<section class="slide"><div class="title"><h1>Чиї це очі?</h1><p>Гра для мам: подивись на очі й вгадай, хто це</p><span class="tap">${eye}Торкнись, щоб почати</span></div></section>`;
-for(let i=1;i<=N;i++)html+=`<section class="slide quest"><div class="q"><div class="left"><span class="num">Загадка ${i} з ${N}</span><h2 class="ask">Чиї це очі?</h2><div class="eyes"><img src="img/e${pad(i)}.jpg" alt="Очі дитини, загадка ${i}" ${i>2?'loading="lazy"':''}></div><span class="hint"><i></i>Торкнись, щоб побачити</span></div><div class="right"><div class="mystery"><span>?</span></div><div class="photo"><img src="img/p${pad(i)}.jpg" alt="Відповідь, загадка ${i}" loading="lazy"></div><div class="hearts">${hearts()}</div></div></div></section>`;
-html+=`<section class="slide"><div class="title"><h1>Молодці!</h1><p>Кожен погляд — неповторний. Дякуємо, що грали!</p><span class="tap" id="again">${eye}Зіграти ще раз</span></div></section>`;
-$('stage').innerHTML=html;
-const S=[...document.querySelectorAll('.slide')],T=S.length;
-let cur=0;
-function show(n){
-  n=Math.max(0,Math.min(T-1,n));
-  S.forEach((s,i)=>{s.classList.toggle('on',i===n);s.classList.toggle('left',i<n);if(i!==n)s.classList.remove('shown')});
-  cur=n;
-  $('count').textContent=n===0?'Старт':n===T-1?'Фінал':`${n} / ${N}`;
+const $=id=>document.getElementById(id);
+const APPS=[
+  {id:'serce',name:'Вдячне серце',url:'/-vdyachne-sertse/',icon:'<img src="/-vdyachne-sertse/img/icon-180.png" alt="">',bg:'#3a2a2a'},
+  {id:'ochi',name:'Чиї очі?',url:'ochi/',icon:'<img src="img/icon-180.png" alt="">',bg:'#fbf5ec'},
+  {id:'golosy',name:'Голоси',url:'golosy/',bg:'linear-gradient(160deg,#d9b48a,#a87c52)',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'},
+  {id:'muzyka',name:'Різдво',url:'muzyka/',music:true,bg:'linear-gradient(160deg,#1a2c5c,#0b1630)',icon:'<svg viewBox="0 0 24 24"><circle cx="18" cy="6" r="2.4" fill="#fff6dc"/><path d="M12 3l5 7h-3l4 5h-3l3 4H6l3-4H6l4-5H7z" fill="#5fa77a"/><rect x="11" y="19" width="2" height="2.5" fill="#7a4b2a"/><circle cx="10" cy="11" r=".9" fill="#ffd27a"/><circle cx="14" cy="14" r=".9" fill="#ff8a8a"/><circle cx="11" cy="16.5" r=".9" fill="#ffd27a"/></svg>'}
+];
+$('grid').innerHTML=APPS.map(a=>`<button class="app" data-id="${a.id}"><span class="ico" style="background:${a.bg}">${a.icon}</span><span class="lbl">${a.name}</span></button>`).join('');
+/* snow */
+$('snow').innerHTML=Array.from({length:40},(_,i)=>{const r=n=>((Math.sin(i*7.3+n)*43758.5)%1+1)%1;return `<i style="left:${(r(1)*100).toFixed(1)}%;--s:${(2+r(2)*4).toFixed(1)}px;--d:${(8+r(3)*10).toFixed(1)}s;--l:${(-r(4)*18).toFixed(1)}s;--x:${((r(5)-.5)*80).toFixed(0)}px"></i>`}).join('');
+/* clock */
+function tick(){const d=new Date();const hm=d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});$('time').textContent=hm;$('st').textContent=hm;$('date').textContent=d.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'})}
+tick();setInterval(tick,10000);
+/* music shared with the Christmas app */
+const au=$('music');
+window.__music={play(){au.play().catch(()=>{})},pause(){au.pause()},playing(){return !au.paused}};
+/* open / close an app from its icon */
+const win=$('win'),frame=$('frame');let current=null;
+function rectVars(el){const r=el.getBoundingClientRect();win.style.setProperty('--t',r.top+'px');win.style.setProperty('--l',r.left+'px');win.style.setProperty('--r',(innerWidth-r.right)+'px');win.style.setProperty('--b',(innerHeight-r.bottom)+'px');win.style.setProperty('--rad',(r.width*.23)+'px')}
+function open(id){
+  const a=APPS.find(x=>x.id===id),btn=document.querySelector(`.app[data-id="${id}"] .ico`);current={a,btn};
+  if(a.music)window.__music.play();
+  frame.src=a.url;rectVars(btn);win.classList.add('on');document.body.classList.add('open');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>win.classList.add('full')));
+  $('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3200);
+  try{history.pushState({app:id},'')}catch(e){}
 }
-/* forward: first reveal the answer, then go on */
-function fwd(){const s=S[cur];if(s.classList.contains('quest')&&!s.classList.contains('shown')){s.classList.add('shown');return}if(cur===T-1){show(0);return}show(cur+1)}
-function back(){const s=S[cur];if(s.classList.contains('shown')){s.classList.remove('shown');return}show(cur-1)}
-/* touch: swipe left/right, tap anywhere = forward */
-const st=$('stage');let p0=null;
-st.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;p0={x:e.clientX,y:e.clientY,t:Date.now()}});
-st.addEventListener('pointerup',e=>{if(!p0)return;const dx=e.clientX-p0.x,dy=e.clientY-p0.y,dt=Date.now()-p0.t;p0=null;
-  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){dx<0?fwd():back()}
-  else if(Math.abs(dx)<14&&Math.abs(dy)<14&&dt<700)fwd()});
-st.addEventListener('pointercancel',()=>p0=null);
-st.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{
-  if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();
-  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();fwd()}
-  else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();back()}
-  else if(e.key==='Home')show(0);
-});
-/* trackpad: one deliberate swipe = one step */
-let locked=false,quiet,lastGo=0,win=[];
-addEventListener('wheel',e=>{e.preventDefault();const horiz=Math.abs(e.deltaX)>Math.abs(e.deltaY),d=horiz?e.deltaX:e.deltaY,a=Math.abs(d),t=performance.now();
-  clearTimeout(quiet);quiet=setTimeout(()=>{locked=false;win=[]},200);
-  if(locked||t-lastGo<450||a<2.5)return;
-  win.push([t,d]);win=win.filter(w=>t-w[0]<300);const sum=win.reduce((s,w)=>s+w[1],0);
-  if(Math.abs(sum)>(horiz?60:120)){locked=true;lastGo=t;win=[];sum>0?fwd():back()}},{passive:false});
-$('prev').onclick=back;$('next').onclick=fwd;
-function fs(){try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const r=d.documentElement;const p=(r.requestFullscreen||r.webkitRequestFullscreen)?.call(r);p&&p.catch&&p.catch(()=>{})}}catch(e){}}
-$('fs').onclick=fs;if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled))$('fs').style.display='none';
-['prev','next','fs'].forEach(id=>$(id).addEventListener('pointerup',e=>e.stopPropagation()));
-show(0);
+function close(fromHistory){
+  if(!current)return;rectVars(current.btn);win.classList.remove('full');document.body.classList.remove('open');
+  au.pause();taps=[];showTaps(0);
+  setTimeout(()=>{win.classList.remove('on');frame.src='about:blank'},520);
+  current=null;
+  if(!fromHistory){try{history.back()}catch(e){}}
+}
+addEventListener('popstate',()=>{if(current)close(true)});
+document.querySelectorAll('.app').forEach(b=>b.addEventListener('click',()=>open(b.dataset.id)));
+/* 5 quick taps anywhere inside the app = back to the home screen */
+let taps=[],tt;
+function showTaps(n){[...$('taps').children].forEach((b,i)=>b.classList.toggle('on',i<n));$('taps').classList.toggle('show',n>=2);clearTimeout(tt);if(n)tt=setTimeout(()=>{taps=[];showTaps(0)},800)}
+function tap(){const t=Date.now();if(taps.length&&t-taps[taps.length-1]>650)taps=[];taps.push(t);showTaps(taps.length);if(taps.length>=5){taps=[];showTaps(0);close()}}
+function hook(){try{const w=frame.contentWindow;if(!w||w.location.href==='about:blank')return;w.addEventListener('pointerdown',tap,true);w.addEventListener('keydown',e=>{if(e.key==='Escape')close()},true)}catch(e){}}
+frame.addEventListener('load',hook);
+win.addEventListener('pointerdown',tap,true);
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 }
 </script>
 </body>
