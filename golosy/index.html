@@ -48,7 +48,7 @@ hs.innerHTML=html;
 const playIco='<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>';
 const pauseIco='<svg viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z" fill="currentColor"/></svg>';
 const grid=document.getElementById('grid');
-grid.innerHTML=[1,2,3,4,5].map(n=>`<div class="item"><button class="play" aria-label="Голос ${n}"><span class="ring"></span><span class="ic">${playIco}</span></button><span class="lbl">Голос ${n}</span><audio preload="metadata" src="golos${n}n.mp3"></audio></div>`).join('');
+grid.innerHTML=[1,2,3,4,5].map(n=>`<div class="item"><button class="play" aria-label="Голос ${n}"><span class="ring"></span><span class="ic">${playIco}</span></button><span class="lbl">Голос ${n}</span><audio preload="metadata" src="golos${n}d.mp3"></audio></div>`).join('');
 const items=[...grid.children];
 for(const d of items){
   const a=d.querySelector('audio'),b=d.querySelector('.play'),ic=d.querySelector('.ic'),r=d.querySelector('.ring');
