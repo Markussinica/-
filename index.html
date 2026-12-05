@@ -128,7 +128,9 @@ if('serviceWorker' in navigator){
   /* a new version was saved: reload once so the fresh files show at once */
   const had=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded&&!current){reloaded=true;location.reload()}});
-  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(ask,800)).catch(()=>{});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    const upd=()=>{const w=reg.installing;if(!w)return;off.textContent='Оновлюю…';w.addEventListener('statechange',()=>{if(w.state==='activated')ask()})};
+    upd();reg.addEventListener('updatefound',upd);reg.update().catch(()=>{});return navigator.serviceWorker.ready}).then(()=>setTimeout(ask,800)).catch(()=>{});
 }
 }
 </script>
