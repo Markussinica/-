@@ -125,7 +125,10 @@ addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 if('serviceWorker' in navigator){
   const off=$('off');const ask=()=>navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage('status');
   navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.ready)ask();if(d.total){off.textContent=d.cached>=d.total?'✓ Працює без інтернету':'Зберігаю для роботи без інтернету… '+Math.round(d.cached/d.total*100)+'%';if(d.cached<d.total)setTimeout(ask,1500)}});
-  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(ask,800)).catch(()=>{});
+  /* a new version was saved: reload once so the fresh files show at once */
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded&&!current){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(ask,800)).catch(()=>{});
 }
 }
 </script>
